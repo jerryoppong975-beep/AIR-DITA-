@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b35">
+<meta name="description" content="AIR-DITA — Your digital document editor.">
+<link rel="manifest" href="manifest.json">
+<title>AIR-DITA Editor</title>
+
+<style>
+:root {
+  --navy:#101b35;
+  --navy2:#1b2c50;
+  --gold:#d6ad52;
+  --white:#ffffff;
+  --bg:#f3f5f9;
+  --text:#20283a;
+  --muted:#788196;
+  --border:#e1e5ed;
+  --blue:#3567c8;
+  --danger:#d94c4c;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+button,input,select,textarea {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  border:0;
+}
+
+header {
+  background:var(--navy);
+  color:white;
+  padding:13px 17px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:20px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.brand-mark {
+  width:35px;
+  height:35px;
+  border:2px solid var(--gold);
+  border-radius:9px;
+  display:grid;
+  place-items:center;
+  color:var(--gold);
+  font-weight:bold;
+}
+
+.header-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.small-button {
+  padding:9px 12px;
+  border-radius:8px;
+  background:var(--navy2);
+  color:white;
+}
+
+.gold-button {
+  background:var(--gold);
+  color:var(--navy);
+  font-weight:bold;
+  padding:11px 16px;
+  border-radius:8px;
+}
+
+main {
+  max-width:1250px;
+  margin:auto;
+  padding:20px;
+}
+
+.screen { display:none; }
+.screen.active { display:block; }
+
+.welcome {
+  background:linear-gradient(120deg,var(--navy),#263e6b);
+  color:white;
+  padding:27px;
+  border-radius:15px;
+  margin-bottom:20px;
+}
+
+.welcome h1 {
+  margin:0 0 9px;
+  font-size:27px;
+}
+
+.welcome p {
+  margin:0;
+  color:#d8deea;
+  line-height:1.5;
+}
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:20px 0 14px;
+}
+
+.section-heading h2 { margin:0; }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+}
+
+.stat-card,.panel,.document-card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+}
+
+.stat-card strong {
+  display:block;
+  font-size:25px;
+  color:var(--navy);
+  margin-bottom:5px;
+}
+
+.stat-card span {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.documents {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:13px;
+}
+
+.document-card {
+  cursor:pointer;
+  transition:.15s;
+}
+
+.document-card:hover {
+  border-color:var(--gold);
+  transform:translateY(-2px);
+}
+
+.document-icon {
+  font-size:28px;
+  margin-bottom:12px;
+}
+
+.document-card h3 {
+  margin:0 0 7px;
+  overflow-wrap:anywhere;
+}
+
+.document-card p {
+  color:var(--muted);
+  font-size:12px;
+  margin:0;
+}
+
+.card-actions {
+  display:flex;
+  gap:7px;
+  margin-top:13px;
+}
+
+.card-actions button {
+  background:#edf1f7;
+  padding:7px 10px;
+  border-radius:6px;
+  font-size:12px;
+}
+
+.primary {
+  background:var(--blue);
+  color:white;
+  padding:11px 15px;
+  border-radius:8px;
+}
+
+.secondary {
+  background:#e9edf4;
+  color:var(--navy);
+  padding:11px 15px;
+  border-radius:8px;
+}
+
+.danger {
+  background:#fff0f0;
+  color:var(--danger);
+  padding:9px 12px;
+  border-radius:7px;
+}
+
+.editor-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:13px;
+}
+
+.editor-top input {
+  flex:1;
+  min-width:160px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:white;
+  font-weight:bold;
+}
+
+.toolbar {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:10px 10px 0 0;
+  padding:9px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+
+.toolbar button {
+  background:#f0f2f6;
+  border-radius:5px;
+  min-width:32px;
+  height:32px;
+  padding:5px 8px;
+}
+
+.toolbar button:hover { background:#e0e6f0; }
+
+.toolbar select {
+  padding:7px;
+  border:1px solid var(--border);
+  border-radius:5px;
+  max-width:125px;
+}
+
+.toolbar input[type=color] {
+  width:32px;
+  height:32px;
+  padding:2px;
+  border:1px solid var(--border);
+  background:white;
+}
+
+.paper {
+  background:white;
+  min-height:550px;
+  padding:35px;
+  border:1px solid var(--border);
+  border-top:0;
+  outline:none;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+
+.paper:focus { outline:none; }
+
+.editor-footer {
+  background:white;
+  border:1px solid var(--border);
+  border-top:0;
+  padding:11px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.templates {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:12px;
+}
+
+.template {
+  background:white;
+  padding:17px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.template:hover { border-color:var(--gold); }
+
+.template h3 { margin:0 0 7px; }
+.template p { color:var(--muted);font-size:12px; }
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:#0008;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal.show { display:flex; }
+
+.modal-content {
+  width:100%;
+  max-width:430px;
+  max-height:90vh;
+  overflow:auto;
+  background:white;
+  padding:22px;
+  border-radius:13px;
+}
+
+.modal-content h2 { margin-top:0; }
+
+.field {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  margin:7px 0 13px;
+}
+
+.modal-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.status {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.notice {
+  background:#fff8e8;
+  border:1px solid #ead8a9;
+  color:#70551b;
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:15px;
+  font-size:13px;
+}
+
+.empty {
+  text-align:center;
+  padding:35px;
+  color:var(--muted);
+  background:white;
+  border-radius:10px;
+  border:1px dashed var(--border);
+}
+
+@media(max-width:600px) {
+  main { padding:13px; }
+  .stats { grid-template-columns:1fr; }
+  .welcome { padding:20px; }
+  .paper { padding:20px 16px; }
+  header { padding:11px; }
+  .brand { font-size:17px; }
+  .small-button { padding:8px; }
+}
+
+@media print {
+  header,.editor-top,.toolbar,.editor-footer,.no-print {
+    display:none!important;
+  }
+  body { background:white; }
+  main { padding:0; }
+  .paper {
+    border:0;
+    padding:0;
+    min-height:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">A</div>
+    <span>AIR-DITA</span>
+  </div>
+
+  <div class="header-actions">
+    <button class="small-button" onclick="showDashboard()">Home</button>
+    <button class="gold-button" onclick="newDocument()">+ New</button>
+  </div>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="screen active">
+
+  <div class="welcome">
+    <h1>Welcome to AIR-DITA</h1>
+    <p>Your documents. Your creativity. Your workspace.</p>
+    <p style="margin-top:10px" id="accountStatus">Working in local mode</p>
+  </div>
+
+  <div class="notice">
+    Your documents are saved on this device automatically.
+    Sign in to enable your private cloud workspace.
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <strong id="documentCount">0</strong>
+      <span>Total documents</span>
+    </div>
+    <div class="stat-card">
+      <strong id="wordCount">0</strong>
+      <span>Words written</span>
+    </div>
+    <div class="stat-card">
+      <strong id="templateCount">57</strong>
+      <span>Ready-made templates</span>
+    </div>
+  </div>
+
+  <div class="section-heading">
+    <h2>Recent documents</h2>
+    <button class="primary" onclick="showTemplates()">Browse templates</button>
+  </div>
+
+  <div id="documentList" class="documents"></div>
+
+  <div class="section-heading">
+    <h2>Account</h2>
+  </div>
+
+  <div class="panel">
+    <p id="userInfo">You are currently using AIR-DITA locally.</p>
+    <button class="primary" onclick="openAuth()">Sign in / Create account</button>
+    <button class="secondary" onclick="signOutUser()">Sign out</button>
+    <p class="status" id="cloudStatus">Cloud connection is not yet verified.</p>
+  </div>
+
+</section>
+
+<!-- EDITOR -->
+<section id="editor" class="screen">
+
+  <div class="editor-top">
+    <input id="documentTitle" placeholder="Untitled document"
+      oninput="saveCurrentDocument()">
+
+    <button class="secondary" onclick="showDashboard()">Back</button>
+    <button class="primary" onclick="downloadHTML()">Download HTML</button>
+    <button class="primary" onclick="downloadTXT()">Download TXT</button>
+    <button class="secondary" onclick="window.print()">Print / PDF</button>
+  </div>
+
+  <div class="toolbar">
+    <button onclick="format('bold')" title="Bold"><b>B</b></button>
+    <button onclick="format('italic')" title="Italic"><i>I</i></button>
+    <button onclick="format('underline')" title="Underline"><u>U</u></button>
+    <button onclick="format('strikeThrough')" title="Strikethrough"><s>S</s></button>
+
+    <button onclick="format('justifyLeft')" title="Align left">☰</button>
+    <button onclick="format('justifyCenter')" title="Center">≡</button>
+    <button onclick="format('justifyRight')" title="Align right">☷</button>
+    <button onclick="format('justifyFull')" title="Justify">▤</button>
+
+    <select onchange="format('formatBlock',this.value)">
+      <option value="P">Paragraph</option>
+      <option value="H1">Heading 1</option>
+      <option value="H2">Heading 2</option>
+      <option value="H3">Heading 3</option>
+      <option value="BLOCKQUOTE">Quote</option>
+    </select>
+
+    <select onchange="format('fontName',this.value)">
+      <option value="Arial">Arial</option>
+      <option value="Georgia">Georgia</option>
+      <option value="Times New Roman">Times New Roman</option>
+      <option value="Verdana">Verdana</option>
+      <option value="Courier New">Courier New</option>
+    </select>
+
+    <select onchange="format('fontSize',this.value)">
+      <option value="3">Normal size</option>
+      <option value="1">Very small</option>
+      <option value="2">Small</option>
+      <option value="4">Large</option>
+      <option value="5">Very large</option>
+      <option value="6">Extra large</option>
+      <option value="7">Maximum</option>
+    </select>
+
+    <button onclick="format('insertUnorderedList')">• List</button>
+    <button onclick="format('insertOrderedList')">1. List</button>
+    <button onclick="insertLink()">Link</button>
+    <button onclick="insertTable()">Table</button>
+    <button onclick="insertHorizontalRule()">Line</button>
+
+    <label title="Text colour">
+      <input type="color" onchange="format('foreColor',this.value)">
+    </label>
+
+    <label title="Highlight colour">
+      <input type="color" value="#fff176"
+        onchange="format('hiliteColor',this.value)">
+    </label>
+
+    <button onclick="format('removeFormat')">Clear format</button>
+    <button onclick="undo()">Undo</button>
+    <button onclick="redo()">Redo</button>
+  </div>
+
+  <div id="paper" class="paper" contenteditable="true"
+       spellcheck="true"
+       oninput="saveCurrentDocument();updateWordCount()">
+    <p>Start writing your document here...</p>
+  </div>
+
+  <div class="editor-footer">
+    <span id="editorWords">0 words</span>
+    <span id="saveStatus">Saved locally</span>
+  </div>
+
+</section>
+
+<!-- TEMPLATES -->
+<section id="templates" class="screen">
+  <div class="section-heading">
+    <h2>Document templates</h2>
+    <button class="secondary" onclick="showDashboard()">Back</button>
+  </div>
+
+  <input class="field" id="templateSearch"
+    placeholder="Search templates..."
+    oninput="renderTemplates()">
+
+  <div id="templateList" class="templates"></div>
+</section>
+
+</main>
+
+<!-- AUTHENTICATION MODAL -->
+<div id="authModal" class="modal">
+  <div class="modal-content">
+    <h2>AIR-DITA Account</h2>
+    <p>Sign in or create your account to use cloud saving.</p>
+
+    <label>Email address</label>
+    <input id="authEmail" class="field" type="email"
+      placeholder="Enter your email">
+
+    <label>Password</label>
+    <input id="authPassword" class="field" type="password"
+      placeholder="Enter your password">
+
+    <div class="modal-actions">
+      <button class="primary" onclick="createAccount()">Create account</button>
+      <button class="gold-button" onclick="signIn()">Sign in</button>
+      <button class="secondary" onclick="closeAuth()">Cancel</button>
+    </div>
+
+    <p id="authMessage" class="status"></p>
+  </div>
+</div>
+
+<script type="module">
+
+/* FIREBASE CONFIGURATION */
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  getDocs,
+  deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDJlFBJF9-aJDOj0WpBYs-0XuE0zlvsJyQ",
+  authDomain: "air-dita.firebaseapp.com",
+  projectId: "air-dita",
+  storageBucket: "air-dita.firebasestorage.app",
+  messagingSenderId: "284241531072",
+  appId: "1:284241531072:web:0a7c103c2eeacc862edd25"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+
+let currentUser = null;
+let currentDocumentId = null;
+let documents = JSON.parse(localStorage.getItem("airdita_documents") || "[]");
+let saveTimer = null;
+
+/* SCREEN MANAGEMENT */
+
+window.showScreen = function(id) {
+  document.querySelectorAll(".screen").forEach(s =>
+    s.classList.remove("active")
+  );
+  document.getElementById(id).classList.add("active");
+};
+
+window.showDashboard = function() {
+  showScreen("dashboard");
+  renderDocuments();
+  updateStats();
+};
+
+window.showTemplates = function() {
+  showScreen("templates");
+  renderTemplates();
+};
+
+/* DOCUMENT MANAGEMENT */
+
+function makeId() {
+  return "doc_" + Date.now() + "_" +
+    Math.random().toString(36).slice(2,8);
+}
+
+window.newDocument = function() {
+  const id = makeId();
+
+  const item = {
+    id,
+    title:"Untitled document",
+    content:"<p>Start writing your document here...</p>",
+    updatedAt:Date.now()
+  };
+
+  documents.unshift(item);
+  currentDocumentId = id;
+
+  persistLocal();
+  openDocument(id);
+};
+
+window.openDocument = function(id) {
+  const item = documents.find(d => d.id === id);
+  if (!item) return;
+
+  currentDocumentId = id;
+
+  document.getElementById("documentTitle").value = item.title;
+  document.getElementById("paper").innerHTML = item.content;
+
+  showScreen("editor");
+  updateWordCount();
+};
+
+window.saveCurrentDocument = function() {
+  if (!currentDocumentId) return;
+
+  const item = documents.find(d => d.id === currentDocumentId);
+  if (!item) return;
+
+  item.title = document.getElementById("documentTitle").value.trim()
+    || "Untitled document";
+
+  item.content = document.getElementById("paper").innerHTML;
+  item.updatedAt = Date.now();
+
+  persistLocal();
+
+  document.getElementById("saveStatus").textContent = "Saving...";
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (currentUser) {
+      await saveCloudDocument(item);
+    } else {
+      document.getElementById("saveStatus").textContent = "Saved locally";
+    }
+  }, 1000);
+};
+
+function persistLocal() {
+  localStorage.setItem("airdita_documents",JSON.stringify(documents));
+  updateStats();
+}
+
+function renderDocuments() {
+  const list = document.getElementById("documentList");
+
+  if (!documents.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <h3>No documents yet</h3>
+        <p>Create your first document to get started.</p>
+        <button class="primary" onclick="newDocument()">Create document</button>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = documents.map(item => `
+    <div class="document-card">
+      <div onclick="openDocument('${item.id}')">
+        <div class="document-icon">📄</div>
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${new Date(item.updatedAt).toLocaleString()}</p>
+      </div>
+      <div class="card-actions">
+        <button onclick="openDocument('${item.id}')">Open</button>
+        <button onclick="renameDocument('${item.id}')">Rename</button>
+        <button onclick="deleteDocument('${item.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.renameDocument = function(id) {
+  const item = documents.find(d => d.id === id);
+  if (!item) return;
+
+  const name = prompt("Enter the new document name:",item.title);
+  if (!name || !name.trim()) return;
+
+  item.title = name.trim();
+  item.updatedAt = Date.now();
+
+  persistLocal();
+  renderDocuments();
+
+  if (currentUser) saveCloudDocument(item);
+};
+
+window.deleteDocument = async function(id) {
+  if (!confirm("Delete this document?")) return;
+
+  documents = documents.filter(d => d.id !== id);
+  persistLocal();
+
+  if (currentUser) {
+    try {
+      await deleteDoc(doc(db,"users",currentUser.uid,"documents",id));
+    } catch(error) {
+      console.error(error);
+    }
+  }
+
+  renderDocuments();
+};
+
+function updateStats() {
+  document.getElementById("documentCount").textContent = documents.length;
+
+  let total = 0;
+  documents.forEach(d => {
+    const text = d.content.replace(/<[^>]*>/g," ");
+    total += text.trim() ? text.trim().split(/\s+/).length : 0;
+  });
+
+  document.getElementById("wordCount").textContent = total;
+}
+
+/* EDITOR TOOLS */
+
+window.format = function(command,value=null) {
+  document.getElementById("paper").focus();
+  document.execCommand(command,false,value);
+  saveCurrentDocument();
+};
+
+window.undo = function() {
+  format("undo");
+};
+
+window.redo = function() {
+  format("redo");
+};
+
+window.insertLink = function() {
+  const url = prompt("Enter the link URL:");
+  if (!url) return;
+
+  if (!/^https?:\/\//i.test(url)) {
+    alert("Please enter a valid link beginning with https:// or http://");
+    return;
+  }
+
+  format("createLink",url);
+};
+
+window.insertTable = function() {
+  const rows = Number(prompt("Number of rows:", "3"));
+  const cols = Number(prompt("Number of columns:", "3"));
+
+  if (!Number.isInteger(rows) || !Number.isInteger(cols) ||
+      rows < 1 || cols < 1 || rows > 15 || cols > 10) {
+    alert("Choose 1–15 rows and 1–10 columns.");
+    return;
+  }
+
+  let html = '<table border="1" style="border-collapse:collapse;width:100%;">';
+
+  for (let r=0;r<rows;r++) {
+    html += "<tr>";
+    for (let c=0;c<cols;c++) {
+      html += '<td style="padding:8px;">&nbsp;</td>';
+    }
+    html += "</tr>";
+  }
+
+  html += "</table><p></p>";
+
+  document.getElementById("paper").focus();
+  document.execCommand("insertHTML",false,html);
+  saveCurrentDocument();
+};
+
+window.insertHorizontalRule = function() {
+  format("insertHorizontalRule");
+};
+
+window.updateWordCount = function() {
+  const text = document.getElementById("paper").innerText.trim();
+  const count = text ? text.split(/\s+/).length : 0;
+
+  document.getElementById("editorWords").textContent =
+    count + (count === 1 ? " word" : " words");
+};
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+/* EXPORT */
+
+function downloadFile(filename,content,type) {
+  const blob = new Blob([content],{type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = filename;
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+window.downloadTXT = function() {
+  const title = document.getElementById("documentTitle").value || "document";
+  const text = document.getElementById("paper").innerText;
+
+  downloadFile(title + ".txt",text,"text/plain");
+};
+
+window.downloadHTML = function() {
+  const title = document.getElementById("documentTitle").value || "document";
+  const content = document.getElementById("paper").innerHTML;
+
+  const html = `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>${escapeHTML(title)}</title></head>
+<body>${content}</body>
+</html>`;
+
+  downloadFile(title + ".html",html,"text/html");
+};
+
+/* TEMPLATES */
+
+const templateData = [
+  ["Blank document","A clean page to begin writing.","<h1>Document title</h1><p>Start writing here...</p>"],
+  ["School assignment","For school assignments.","<h1>Assignment</h1><p><b>Name:</b> </p><p><b>Class:</b> </p><p><b>Subject:</b> </p><h2>Introduction</h2><p></p><h2>Main discussion</h2><p></p><h2>Conclusion</h2><p></p>"],
+  ["Study notes","Organised study notes.","<h1>Study Notes</h1><h2>Topic</h2><p></p><h2>Key points</h2><ul><li></li></ul><h2>Summary</h2><p></p>"],
+  ["Lesson plan","Teacher lesson preparation.","<h1>Lesson Plan</h1><p>Subject: </p><p>Class: </p><p>Topic: </p><p>Duration: </p><h2>Objectives</h2><ul><li></li></ul><h2>Teaching materials</h2><p></p><h2>Lesson activities</h2><p></p><h2>Assessment</h2><p></p>"],
+  ["Meeting minutes","Record important meetings.","<h1>Meeting Minutes</h1><p>Date: </p><p>Venue: </p><p>Attendees: </p><h2>Agenda</h2><p></p><h2>Discussion</h2><p></p><h2>Decisions</h2><p></p><h2>Action items</h2><p></p>"],
+  ["Business letter","Formal business correspondence.","<p>Date: </p><p>Recipient: </p><p>Address: </p><p>Dear Sir/Madam,</p><p></p><p>Yours faithfully,</p>"],
+  ["Personal letter","A personal letter.","<p>Date: </p><p>Dear __________,</p><p></p><p>Your friend,</p>"],
+  ["Project proposal","Present a project idea.","<h1>Project Proposal</h1><h2>Background</h2><p></p><h2>Objectives</h2><p></p><h2>Activities</h2><p></p><h2>Timeline</h2><p></p><h2>Expected results</h2><p></p>"],
+  ["Research report","Organise research findings.","<h1>Research Report</h1><h2>Abstract</h2><p></p><h2>Introduction</h2><p></p><h2>Methodology</h2><p></p><h2>Findings</h2><p></p><h2>Conclusion</h2><p></p><h2>References</h2><p></p>"],
+  ["CV / Resume","A simple CV structure.","<h1>Curriculum Vitae</h1><h2>Personal details</h2><p>Name: </p><p>Email: </p><h2>Education</h2><p></p><h2>Skills</h2><p></p><h2>Experience</h2><p></p><h2>References</h2><p>Available on request.</p>"],
+  ["Daily journal","Write about your day.","<h1>Daily Journal</h1><p>Date: </p><h2>What happened today?</h2><p></p><h2>What I learned</h2><p></p><h2>Tomorrow's goals</h2><p></p>"],
+  ["Book review","Review a book.","<h1>Book Review</h1><p>Book title: </p><p>Author: </p><h2>Summary</h2><p></p><h2>Main characters</h2><p></p><h2>My opinion</h2><p></p>"],
+  ["Exam questions","Prepare examination questions.","<h1>Examination</h1><p>Subject: </p><p>Class: </p><p>Time allowed: </p><h2>Instructions</h2><p>Answer all questions.</p><h2>Questions</h2><ol><li></li></ol>"],
+  ["Newsletter","Create a newsletter.","<h1>Newsletter</h1><h2>Headline</h2><p></p><h2>News</h2><p></p><h2>Announcements</h2><p></p>"],
+  ["Invoice","Prepare a basic invoice.","<h1>INVOICE</h1><p>Invoice number: </p><p>Date: </p><p>Customer: </p><table border='1'><tr><th>Item</th><th>Quantity</th><th>Price</th></tr><tr><td></td><td></td><td></td></tr></table><p>Total: </p>"],
+  ["Meeting agenda","Prepare a meeting agenda.","<h1>Meeting Agenda</h1><p>Date: </p><p>Time: </p><p>Location: </p><ol><li>Opening</li><li>Previous minutes</li><li>Main discussion</li><li>Any other business</li><li>Closing</li></ol>"],
+  ["Event programme","Organise an event programme.","<h1>Event Programme</h1><p>Event: </p><p>Date: </p><p>Venue: </p><h2>Programme</h2><ol><li>Opening</li><li>Activities</li><li>Closing</li></ol>"],
+  ["Certificate","Create a simple certificate.","<h1 style='text-align:center'>CERTIFICATE</h1><p style='text-align:center'>This certificate is presented to</p><h2 style='text-align:center'>[Recipient name]</h2><p style='text-align:center'>For outstanding achievement in</p><p style='text-align:center'>[Achievement]</p><p style='text-align:center'>Date: __________</p>"],
+  ["Permission letter","Request permission.","<p>Date: </p><p>Dear Sir/Madam,</p><p><b>REQUEST FOR PERMISSION</b></p><p></p><p>Yours faithfully,</p>"],
+  ["Report","Write a general report.","<h1>Report</h1><p>Date: </p><h2>Purpose</h2><p></p><h2>Observations</h2><p></p><h2>Recommendations</h2><p></p>"],
+  ["Study timetable","Plan your study sessions.","<h1>Study Timetable</h1><table border='1'><tr><th>Day</th><th>Subject</th><th>Time</th></tr><tr><td>Monday</td><td></td><td></td></tr><tr><td>Tuesday</td><td></td><td></td></tr><tr><td>Wednesday</td><td></td><td></td></tr><tr><td>Thursday</td><td></td><td></td></tr><tr><td>Friday</td><td></td><td></td></tr></table>"],
+  ["Business plan","Plan a business idea.","<h1>Business Plan</h1><h2>Business overview</h2><p></p><h2>Products or services</h2><p></p><h2>Customers</h2><p></p><h2>Operations</h2><p></p><h2>Financial overview</h2><p></p>"],
+  ["Application letter","Apply for a position.","<p>Date: </p><p>Dear Sir/Madam,</p><p><b>APPLICATION FOR [POSITION]</b></p><p></p><p>Yours faithfully,</p>"],
+  ["Speech","Prepare a speech.","<h1>Speech title</h1><p>Good morning everyone.</p><h2>Introduction</h2><p></p><h2>Main message</h2><p></p><h2>Conclusion</h2><p>Thank you.</p>"],
+  ["Presentation outline","Plan a presentation.","<h1>Presentation</h1><h2>Slide 1: Introduction</h2><p></p><h2>Slide 2: Main idea</h2><p></p><h2>Slide 3: Examples</h2><p></p><h2>Slide 4: Conclusion</h2><p></p>"],
+  ["Project report","Report on a project.","<h1>Project Report</h1><h2>Project title</h2><p></p><h2>Objectives</h2><p></p><h2>Work completed</h2><p></p><h2>Challenges</h2><p></p><h2>Conclusion</h2><p></p>"],
+  ["Weekly planner","Plan a week.","<h1>Weekly Planner</h1><h2>Goals</h2><ul><li></li></ul><h2>Tasks</h2><p>Monday:</p><p>Tuesday:</p><p>Wednesday:</p><p>Thursday:</p><p>Friday:</p>"],
+  ["Reading log","Record reading progress.","<h1>Reading Log</h1><p>Book: </p><p>Author: </p><p>Pages read: </p><h2>Notes</h2><p></p>"],
+  ["Lab report","Record a science experiment.","<h1>Laboratory Report</h1><p>Experiment: </p><p>Date: </p><h2>Aim</h2><p></p><h2>Materials</h2><p></p><h2>Method</h2><p></p><h2>Observations</h2><p></p><h2>Conclusion</h2><p></p>"],
+  ["Class notes","Record classroom lessons.","<h1>Class Notes</h1><p>Subject: </p><p>Date: </p><h2>Topic</h2><p></p><h2>Important points</h2><ul><li></li></ul><h2>Questions</h2><p></p>"],
+  ["Attendance register","Record attendance.","<h1>Attendance Register</h1><p>Class: </p><p>Date: </p><table border='1'><tr><th>No.</th><th>Name</th><th>Present</th></tr><tr><td>1</td><td></td><td></td></tr></table>"],
+  ["Marking scheme","Prepare an answer guide.","<h1>Marking Scheme</h1><p>Subject: </p><p>Class: </p><h2>Question 1</h2><p>Expected answer: </p><p>Marks: </p>"],
+  ["School notice","Prepare a school notice.","<h1 style='text-align:center'>NOTICE</h1><p>Date: </p><p>To: </p><h2>Subject</h2><p></p><p>Signed: </p>"],
+  ["Parent letter","Write to parents.","<p>Date: </p><p>Dear Parent/Guardian,</p><p></p><p>Yours faithfully,</p>"],
+  ["Recommendation letter","Write a recommendation.","<p>Date: </p><p>Dear Sir/Madam,</p><p><b>RECOMMENDATION</b></p><p></p><p>Yours faithfully,</p>"],
+  ["Thank-you letter","Express appreciation.","<p>Date: </p><p>Dear __________,</p><p>Thank you for __________.</p><p></p><p>Yours sincerely,</p>"],
+  ["Complaint letter","Write a formal complaint.","<p>Date: </p><p>Dear Sir/Madam,</p><p><b>FORMAL COMPLAINT</b></p><p>I am writing to express my concern about...</p><p>Yours faithfully,</p>"],
+  ["Travel itinerary","Plan a trip.","<h1>Travel Itinerary</h1><p>Destination: </p><p>Travel dates: </p><h2>Schedule</h2><p>Day 1:</p><p>Day 2:</p>"],
+  ["Recipe","Write a recipe.","<h1>Recipe</h1><p>Dish: </p><h2>Ingredients</h2><ul><li></li></ul><h2>Instructions</h2><ol><li></li></ol>"],
+  ["Personal goals","Set personal goals.","<h1>My Goals</h1><h2>Short-term goals</h2><ul><li></li></ul><h2>Long-term goals</h2><ul><li></li></ul><h2>Action plan</h2><p></p>"],
+  ["Project timeline","Create a project timeline.","<h1>Project Timeline</h1><table border='1'><tr><th>Task</th><th>Start</th><th>End</th></tr><tr><td></td><td></td><td></td></tr></table>"],
+  ["Job description","Describe a role.","<h1>Job Description</h1><p>Position: </p><h2>Responsibilities</h2><ul><li></li></ul><h2>Qualifications</h2><ul><li></li></ul>"],
+  ["Interview questions","Prepare interview questions.","<h1>Interview Questions</h1><ol><li>Tell us about yourself.</li><li>What are your strengths?</li><li>What experience do you have?</li></ol>"],
+  ["Budget planner","Plan a budget.","<h1>Budget Planner</h1><table border='1'><tr><th>Item</th><th>Estimated</th><th>Actual</th></tr><tr><td></td><td></td><td></td></tr></table>"],
+  ["Feedback form","Collect feedback.","<h1>Feedback Form</h1><p>Name: </p><p>Date: </p><h2>What went well?</h2><p></p><h2>What can improve?</h2><p></p>"],
+  ["Newsletter article","Write a newsletter article.","<h1>Article headline</h1><p>By: </p><h2>Introduction</h2><p></p><h2>Main story</h2><p></p>"],
+  ["Case study","Analyse a situation.","<h1>Case Study</h1><h2>Background</h2><p></p><h2>Problem</h2><p></p><h2>Analysis</h2><p></p><h2>Recommendations</h2><p></p>"],
+  ["Comparison report","Compare two subjects.","<h1>Comparison Report</h1><h2>Subject A</h2><p></p><h2>Subject B</h2><p></p><h2>Similarities</h2><p></p><h2>Differences</h2><p></p>"],
+  ["Event invitation","Invite people to an event.","<h1>Invitation</h1><p>You are invited to</p><h2>[Event name]</h2><p>Date: </p><p>Time: </p><p>Venue: </p>"],
+  ["Agenda and action log","Record decisions and tasks.","<h1>Agenda and Action Log</h1><h2>Agenda</h2><ol><li></li></ol><h2>Actions</h2><table border='1'><tr><th>Task</th><th>Responsible person</th><th>Due date</th></tr></table>"],
+  ["Essay","Write an essay.","<h1>Essay title</h1><h2>Introduction</h2><p></p><h2>Body</h2><p></p><h2>Conclusion</h2><p></p>"],
+  ["Story","Write a story.","<h1>Story title</h1><p></p><p></p><p></p>"],
+  ["Poem","Write a poem.","<h1>Poem title</h1><p></p><p></p><p></p>"],
+  ["Reference list","List sources used.","<h1>References</h1><ol><li>Author. Title. Year.</li></ol>"],
+  ["Simple contract","Create a basic agreement outline.","<h1>Agreement</h1><p>Parties: </p><h2>Purpose</h2><p></p><h2>Terms</h2><p></p><h2>Signatures</h2><p></p>"],
+  ["Task checklist","Track tasks.","<h1>Task Checklist</h1><ul><li>☐ Task 1</li><li>☐ Task 2</li><li>☐ Task 3</li></ul>"],
+  ["Certificate of participation","Recognise participation.","<h1 style='text-align:center'>CERTIFICATE OF PARTICIPATION</h1><p style='text-align:center'>Presented to</p><h2 style='text-align:center'>[Name]</h2><p style='text-align:center'>For participating in [event].</p>"],
+  ["School examination report","Record exam outcomes.","<h1>Examination Report</h1><p>Class: </p><p>Subject: </p><h2>Performance overview</h2><p></p><h2>Recommendations</h2><p></p>"]
+];
+
+function renderTemplates() {
+  const query = document.getElementById("templateSearch").value.toLowerCase();
+
+  document.getElementById("templateList").innerHTML =
+    templateData.filter(t => t[0].toLowerCase().includes(query) ||
+      t[1].toLowerCase().includes(query))
+    .map((t,i) => `
+      <div class="template" onclick="useTemplate(${templateData.indexOf(t)})">
+        <h3>${escapeHTML(t[0])}</h3>
+        <p>${escapeHTML(t[1])}</p>
+      </div>
+    `).join("");
+}
+
+window.useTemplate = function(index) {
+  const item = templateData[index];
+  if (!item) return;
+
+  const id = makeId();
+
+  documents.unshift({
+    id,
+    title:item[0],
+    content:item[2],
+    updatedAt:Date.now()
+  });
+
+  persistLocal();
+  openDocument(id);
+};
+
+/* AUTHENTICATION */
+
+window.openAuth = function() {
+  document.getElementById("authModal").classList.add("show");
+};
+
+window.closeAuth = function() {
+  document.getElementById("authModal").classList.remove("show");
+};
+
+window.createAccount = async function() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  try {
+    const result = await createUserWithEmailAndPassword(auth,email,password);
+    document.getElementById("authMessage").textContent =
+      "Account created successfully.";
+  } catch(error) {
+    document.getElementById("authMessage").textContent = error.message;
+  }
+};
+
+window.signIn = async function() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  try {
+    await signInWithEmailAndPassword(auth,email,password);
+    document.getElementById("authMessage").textContent =
+      "Signed in successfully.";
+    closeAuth();
+  } catch(error) {
+    document.getElementById("authMessage").textContent = error.message;
+  }
+};
+
+window.signOutUser = async function() {
+  if (!auth.currentUser) return;
+
+  try {
+    await signOut(auth);
+  } catch(error) {
+    alert(error.message);
+  }
+};
+
+/* CLOUD STORAGE */
+
+async function saveCloudDocument(item) {
+  if (!currentUser) return;
+
+  try {
+    await setDoc(
+      doc(db,"users",currentUser.uid,"documents",item.id),
+      {
+        title:item.title,
+        content:item.content,
+        updatedAt:serverTimestamp()
+      }
+    );
+
+    document.getElementById("saveStatus").textContent = "Saved to cloud";
+    document.getElementById("cloudStatus").textContent =
+      "Cloud saving is connected.";
+  } catch(error) {
+    console.error(error);
+    document.getElementById("saveStatus").textContent =
+      "Cloud save failed. Saved locally.";
+  }
+}
+
+async function loadCloudDocuments() {
+  if (!currentUser) return;
+
+  try {
+    const snapshot = await getDocs(
+      collection(db,"users",currentUser.uid,"documents")
+    );
+
+    const cloudDocs = snapshot.docs.map(d => {
+      const data = d.data();
+      return {
+        id:d.id,
+        title:data.title || "Untitled document",
+        content:data.content || "",
+        updatedAt:data.updatedAt?.toMillis?.() || Date.now()
+      };
+    });
+
+    const localIds = new Set(documents.map(d => d.id));
+
+    cloudDocs.forEach(cloudDoc => {
+      if (!localIds.has(cloudDoc.id)) {
+        documents.push(cloudDoc);
+      }
+    });
+
+    persistLocal();
+    renderDocuments();
+
+    document.getElementById("cloudStatus").textContent =
+      "Cloud documents loaded.";
+  } catch(error) {
+    console.error(error);
+    document.getElementById("cloudStatus").textContent =
+      "Could not load cloud documents. Check Firestore rules and internet.";
+  }
+}
+
+/* AUTH STATE */
+
+onAuthStateChanged(auth,async user => {
+  currentUser = user;
+
+  if (user) {
+    document.getElementById("accountStatus").textContent =
+      "Signed in: " + user.email;
+
+    document.getElementById("userInfo").textContent =
+      "Signed in as " + user.email;
+
+    document.getElementById("cloudStatus").textContent =
+      "Connecting to your cloud documents...";
+
+    await loadCloudDocuments();
+  } else {
+    document.getElementById("accountStatus").textContent =
+      "Working in local mode";
+
+    document.getElementById("userInfo").textContent =
+      "You are currently using AIR-DITA locally.";
+
+    document.getElementById("cloudStatus").textContent =
+      "Sign in to enable cloud saving.";
+  }
+});
+
+/* STARTUP */
+
+document.getElementById("templateCount").textContent =
+  templateData.length;
+
+renderDocuments();
+updateStats();
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.log("Service worker registration failed:",error);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
